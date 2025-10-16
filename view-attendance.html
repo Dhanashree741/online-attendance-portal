@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>View Attendance</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="shortcut icon" href="/logo.jpg" type="image/x-icon" />
+  </head>
+
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg bg-secondary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+          <img src="/logo_with_title.png" alt="Logo" height="74px" />
+        </a>
+        <h2 class="text-white text-center m-0 flex-grow-1">
+          Attendance Portal
+        </h2>
+        <button class="btn btn-danger me-2" onclick="home()">Home</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+        <script src="script.js"></script>
+        <span id="date" class="text-white ms-3"></span>
+      </div>
+    </nav>
+
+    <!-- Date Script -->
+    <script>
+      const date = new Date();
+      document.getElementById("date").textContent = date.toDateString();
+    </script>
+
+    <div class="container mt-5">
+      <h3 class="text-center mb-4">📊 View Attendance</h3>
+      <!-- Filters -->
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <label for="filterCourse" class="form-label">Course</label>
+          <select id="filterCourse" class="form-select">
+            <option value="">Select Course</option>
+            <option value="BCA">BCA</option>
+            <option value="BSc CS">BSc CS</option>
+            <option value="MCA">MCA</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="filterYear" class="form-label">Year</label>
+          <select id="filterYear" class="form-select">
+            <option value="">Select Year</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="text-center mb-4">
+        <button class="btn btn-success" onclick="loadAttendance()">
+          Show Attendance
+        </button>
+      </div>
+
+      <!-- Attendance Table -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead class="table-success">
+            <tr>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Course</th>
+              <th>Year</th>
+              <th>Present Days</th>
+              <th>Absent Days</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      checkAccess(["faculty", "student"]);
+    </script>
+
+    <!-- Scripts -->
+    <script src="view-attendance.js"></script>
+     <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
