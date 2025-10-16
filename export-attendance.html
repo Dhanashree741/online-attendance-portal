@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Export Attendance</title>
+    <title>Attendance Portal | Export</title>
     <!-- Bootstrap CSS -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
@@ -13,6 +13,7 @@
     <link rel="shortcut icon" href="/logo.jpg" type="image/x-icon" />
   </head>
   <body>
+
     <!--Navigation bar (full logo + heading + date)-->
     <nav class="navbar navbar-expand-lg bg-secondary">
       <div class="container-fluid">
@@ -32,6 +33,8 @@
         </script>
       </div>
     </nav>
+    
+    <!-- Filtering -->
     <div class="container mt-5">
       <h3 class="text-center mb-4">Export Attendance Data</h3>
       <!-- Filter Section -->
@@ -87,12 +90,13 @@
       </div>
     </div>
 
+    <!-- Access restricted to faculty only -->
     <script>
       checkAccess(["faculty"]);
     </script>
 
+    <!-- JS -->
     <script src="export-attendance.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- jsPDF and AutoTable for PDF export -->

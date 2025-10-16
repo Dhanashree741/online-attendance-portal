@@ -3,43 +3,51 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mark Attendance</title>
+    <title>Attendance Portal | Mark</title>
     <!--Bootstrap CSS-->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
       rel="stylesheet"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
     />
-    <!-- favicon -->
     <link rel="shortcut icon" href="/logo.jpg" type="image/x-icon" />
   </head>
   <body>
-    <!--Navigation bar (full logo + heading + date)-->
+    <!-- <script>
+      // Immediate access check before anything loads
+      const currentUser =
+        JSON.parse(localStorage.getItem("currentUser")) || null;
+      if (!currentUser || currentUser.role !== "faculty") {
+        alert("⚠️ Faculty access required! Please login first.");
+        window.location.href = "index.html";
+      }
+    </script> -->
+
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg bg-secondary">
-      <div class="container-fluid">
+      <div class="container-fluid d-flex align-items-center">
         <a class="navbar-brand" href="#">
           <img src="/logo_with_title.png" alt="Logo" height="74px" />
         </a>
-        <h2 class="text-white text-center m-0 flex-grow-1">
+        <h2 class="text-white text-center flex-grow-1 m-0">
           Attendance Portal
         </h2>
-        <button class="btn btn-primary me-2" onclick="home()">Home</button>
-        <button class="btn btn-success" onclick="logout()">Logout</button>
+        <button class="btn btn-danger me-2" onclick="home()">Home</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
         <script src="script.js"></script>
-        <span id="date" class="text-white ms-3"></span>
+        <span id="navbarDate" class="text-white ms-3"></span>
         <script>
           const date = new Date();
-          document.getElementById("date").textContent = date.toDateString();
+          document.getElementById("navbarDate").textContent =
+            date.toDateString();
         </script>
       </div>
     </nav>
 
-    <!-- Course + Year + Date + Load Students + Table Container -->
+
+    <!-- Attendance Section -->
     <div class="container mt-5">
       <h3 class="text-center mb-4">Mark Attendance</h3>
 
-      <!--Filters Section -->
       <div class="row mb-4">
         <div class="col-md-4">
           <label for="course" class="form-label">Course</label>
@@ -62,27 +70,42 @@
         </div>
 
         <div class="col-md-4">
-          <label for="date" class="form-label">Date</label>
-          <input type="date" id="date" class="form-control" />
+          <label for="attendanceDate" class="form-label">Date</label>
+          <input type="date" id="attendanceDate" class="form-control" />
         </div>
       </div>
 
-      <!-- Table to show students -->
       <table class="table table-bordered">
         <thead>
           <tr>
-            <th>Id No</th>
+            <th>Roll No</th>
             <th>Name</th>
-            <th>Present</th>
+            <th>Course</th>
+             <th>Year</th>
+              <th>Present</th>
           </tr>
         </thead>
-        <tbody id="studentTable">
-          <!-- JS will insert rows here -->
-        </tbody>
+        <tbody id="studentTable"></tbody>
       </table>
 
-      <div class="text-center">
-        <!-- type="button" and id used by JS -->
+        <div class="text-center mt-3">
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-sm me-2"
+        onclick="markAllPresent()"
+      >
+        Mark All Present
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm me-2"
+        onclick="markAllAbsent()"
+      >
+        Mark All Absent
+      </button>
+    </div>
+
+      <div class="text-center mt-3 mb-5">
         <button type="button" id="saveBtn" class="btn btn-success">
           Save Attendance
         </button>
@@ -95,25 +118,7 @@
 
     <script src="mark-attendance.js"></script>
 
-    <!--JS-->
-    <script
-      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-      crossorigin="anonymous"
-    ></script>
-
-    <script
-      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-      integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
-      crossorigin="anonymous"
-    ></script>
-
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
-      integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y"
-      crossorigin="anonymous"
-    ></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

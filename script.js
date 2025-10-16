@@ -1,143 +1,151 @@
-// ================== LOGIN CREDENTIALS ==================
-const facultyCredentials = {
-  username: "admin",
-  password: "1234",
-};
+// Session management
+let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
 
-// ================== FACULTY LOGIN ==================
-function login() {
-  const enteredUser = document.getElementById("username").value;
-  const enteredPass = document.getElementById("password").value;
+// Faculty credentials
+const FACULTY_CREDENTIALS = [
+    { username: 'admin', password: 'admin123' },
+    { username: 'faculty', password: 'faculty123' }
+];
 
-  if (
-    enteredUser === facultyCredentials.username &&
-    enteredPass === facultyCredentials.password
-  ) {
-    localStorage.setItem("userRole", "faculty");
-    alert("✅ Faculty Login Successful!");
-    window.location.href = "index.html";
-  } else {
-    alert("❌ Invalid Faculty Credentials");
-  }
-}
+// Student credentials  
+const STUDENT_CREDENTIALS = [
+    { username: 'student', password: 'student123' }
+];
 
-// ================== STUDENT LOGIN ==================
-function studentLogin() {
-  const enteredRoll = document.getElementById("studentRollLogin").value;
-  const enteredPass = document.getElementById("studentPassword").value;
-
-  // Temporary fixed password (can make per-student if needed)
-  const validPassword = "567";
-
-  // Get students data
-  const studentsData = JSON.parse(localStorage.getItem("students")) || {};
-
-  // Check if roll number exists in any course
-  let studentFound = false;
-  for (const course in studentsData) {
-    const student = studentsData[course].find(s => s.roll == enteredRoll);
-    if (student && enteredPass === validPassword) {
-      studentFound = true;
-      localStorage.setItem("userRole", "student");
-      localStorage.setItem("studentRoll", enteredRoll);
-      alert(`👩‍🎓 Welcome ${student.name}!`);
-      window.location.href = "view-attendance.html";
-      break;
-    }
-  }
-
-  if (!studentFound) {
-    alert("❌ Invalid Roll Number or Password");
-  }
-}
-
-
-// ================== LOGOUT ==================
+// Logout Function
 function logout() {
-  localStorage.removeItem("userRole");
-  window.location.href = "index.html";
+    if (confirm('Are you sure you want to logout?')) {
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
 }
 
+// Home Navigation
 function home() {
-  window.location.href = "index.html";
+    window.location.href = 'index.html';
 }
 
-// ================== ACCESS CONTROL ==================
-// Call this function on every page to restrict access
+// Initialize students data structure
+function initializeStudentsData() {
+    if (!localStorage.getItem('students')) {
+        const initialData = {
+            'BCA': [],
+            'BSc CS': [], 
+            'MCA': []
+        };
+        localStorage.setItem('students', JSON.stringify(initialData));
+        console.log('Initialized students data structure');
+    }
+}
+
+// Faculty Login Function
+function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    const faculty = FACULTY_CREDENTIALS.find(f => 
+        f.username === username && f.password === password
+    );
+    
+    if (faculty) {
+        currentUser = { 
+            username: faculty.username, 
+            role: 'faculty',
+            loginTime: new Date().toISOString()
+        };
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        alert(' Faculty login successful!');
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+        if (modal) modal.hide();
+        
+        return true;
+    } else {
+        alert(' Invalid faculty credentials! Try: admin/admin123');
+        return false;
+    }
+}
+
+// Student Login Function
+function studentLogin() {
+    const username = document.getElementById('student').value;
+    const password = document.getElementById('studentPassword').value;
+    
+    if (username.toLowerCase() === 'student' && password === 'student123') {
+        currentUser = { 
+            username: 'student', 
+            role: 'student',
+            loginTime: new Date().toISOString()
+        };
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        alert('Student login successful!');
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('studentLoginModal'));
+        if (modal) modal.hide();
+        
+        return true;
+    } else {
+        alert('Invalid student credentials! Use: student/student123');
+        return false;
+    }
+}
+
+//  STRICT Access Control Function
 function checkAccess(allowedRoles) {
-  const role = localStorage.getItem("userRole");
-  if (!role || !allowedRoles.includes(role)) {
-    alert("🚫 Access Denied. Please log in first.");
-    window.location.href = "index.html";
-  }
+    // Get current user from localStorage
+    const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    
+    if (!currentUser) {
+        alert(' Please login first!');
+        window.location.href = 'index.html';
+        return false;
+    }
+    
+    if (!allowedRoles.includes(currentUser.role)) {
+        alert(` Access denied! This page is for ${allowedRoles.join(' or ')} only.`);
+        window.location.href = 'index.html';
+        return false;
+    }
+    
+    return true;
 }
 
-// Example usage (Add this at the top of each restricted JS file or script block):
-// checkAccess(["faculty"]); // For faculty-only pages
-// checkAccess(["faculty", "student"]); // For view attendance page
-
-// ================== STUDENT DATA MANAGEMENT ==================
-// Initialize Default Students (if not present)
-if (!localStorage.getItem("students")) {
-  const studentsData = {
-    "BCA": [
-      { roll: 1, name: "Amit" },
-      { roll: 2, name: "Sneha" },
-      { roll: 3, name: "Rahul" }
-    ],
-    "BSc CS": [
-      { roll: 1, name: "Neha" },
-      { roll: 2, name: "Arjun" },
-      { roll: 3, name: "Meera" }
-    ],
-    "MCA": [
-      { roll: 1, name: "Ishaan" },
-      { roll: 2, name: "Priya" },
-      { roll: 3, name: "Kiran" }
-    ]
-  };
-
-  localStorage.setItem("students", JSON.stringify(studentsData));
+// Auto-check authentication on protected pages
+function checkPageAccess() {
+    const protectedPages = {
+        'markattendance.html': ['faculty'],
+        'manage-students.html': ['faculty'],
+        'export-attendance.html': ['faculty'],
+        'view-attendance.html': ['faculty', 'student']
+    };
+    
+    const currentPage = window.location.pathname.split('/').pop();
+    
+    if (protectedPages[currentPage]) {
+        const allowedRoles = protectedPages[currentPage];
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        
+        if (!currentUser) {
+            alert(' Please login first!');
+            window.location.href = 'index.html';
+            return false;
+        }
+        
+        if (!allowedRoles.includes(currentUser.role)) {
+            alert(`Access denied! This page is for ${allowedRoles.join(' or ')} only.`);
+            window.location.href = 'index.html';
+            return false;
+        }
+    }
+    
+    return true;
 }
 
-// Display Students in list
-function displayStudents(course) {
-  const studentsData = JSON.parse(localStorage.getItem("students")) || {};
-  const listContainer = document.getElementById("studentList");
-  listContainer.innerHTML = "";
-
-  if (studentsData[course]) {
-    studentsData[course].forEach((student, index) => {
-      const li = document.createElement("li");
-      li.textContent = `${student.roll}. ${student.name}`;
-
-      // Delete Button (Only for faculty)
-      if (localStorage.getItem("userRole") === "faculty") {
-        const delBtn = document.createElement("button");
-        delBtn.textContent = "Delete";
-        delBtn.style.marginLeft = "10px";
-        delBtn.classList.add("btn", "btn-sm", "btn-danger");
-        delBtn.addEventListener("click", () => {
-          studentsData[course].splice(index, 1);
-          localStorage.setItem("students", JSON.stringify(studentsData));
-          displayStudents(course);
-        });
-        li.appendChild(delBtn);
-      }
-
-      listContainer.appendChild(li);
-    });
-  }
-}
-
-function addStudent(course, name) {
-  const studentsData = JSON.parse(localStorage.getItem("students")) || {};
-  if (!studentsData[course]) {
-    studentsData[course] = [];
-  }
-
-  const newRoll = studentsData[course].length + 1;
-  studentsData[course].push({ roll: newRoll, name: name });
-  localStorage.setItem("students", JSON.stringify(studentsData));
-  displayStudents(course);
-}
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeStudentsData();
+    checkPageAccess();
+});
